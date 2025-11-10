@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>💎 Emerald Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #03140d;
+      --card: #042217;
+      --accent: #00ff99;
+      --accent2: #00ffa9;
+      --good: #00ff99;
+      --danger: #ff4d4d;
+      --text: #eafff7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #083c26, transparent), var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select {
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .center {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #0c2618, #04140d);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 0 25px rgba(0, 255, 153, 0.3);
+      text-align: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #000;
+    }
+
+    .btn.alt {
+      background: #062015;
+      color: var(--accent);
+      border: 1px solid var(--accent2);
+    }
+
+    .btn.danger {
+      background: linear-gradient(90deg, #ff3333, #ff6666);
+      color: #fff;
+    }
+
+    .btn.loading {
+      opacity: 0.6;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .btn.loading::after {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #071910;
+      cursor: pointer;
+      color: var(--accent);
+      border: 1px solid #0c3124;
+      transition: all 0.3s ease;
+    }
+
+    .tab:hover { box-shadow: 0 0 10px var(--accent2); }
+    .tab.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #000;
+      box-shadow: 0 0 15px var(--accent2);
+    }
+
+    .searchbar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .searchbar input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #0c3124;
+      background: #03150e;
+      color: var(--text);
+      min-width: 220px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .book {
+      background: #0b1c14;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0, 255, 153, 0.15);
+      transition: 0.3s;
+    }
+
+    .book img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .book:hover { transform: translateY(-4px); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .iconBtn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .iconBtn.active.like { color: var(--good); box-shadow: 0 0 8px var(--good); }
+    .iconBtn.active.dislike { color: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .counterLine {
+      font-size: 13px;
+      margin-top: 4px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .likeCount { color: var(--good); }
+    .dislikeCount { color: var(--danger); }
+
+    .chips {
+      display: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #071910;
+      border: 1px solid #0c3124;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #000;
+      box-shadow: 0 0 10px var(--accent2);
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    #loader.active { opacity: 1; pointer-events: auto; }
+
+    .bookAnim {
+      width: 60px;
+      height: 40px;
+      border: 2px solid var(--accent2);
+      border-radius: 4px;
+      animation: flip 1.2s infinite linear;
+      margin-bottom: 10px;
+    }
+
+    @keyframes flip {
+      0% { transform: rotateY(0); }
+      50% { transform: rotateY(180deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .modal.active { display: flex; }
+
+    .modalBox {
+      background: rgba(5, 40, 20, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 300px;
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<!-- Header shown on every page -->
+<header style="width:100%;padding:10px 0;background:#04180e;text-align:center;position:sticky;top:0;z-index:50;box-shadow:0 0 10px rgba(0,255,153,.25);">
+  <div style="font-size:24px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;color:transparent;">
+    💎 Emerald Library
+  </div>
+</header>
+
+<body>
+  <!-- Loader -->
+  <div id="loader">
+    <div class="bookAnim"></div>
+    <div style="color:var(--accent2);font-weight:600;">Loading Emerald Library…</div>
+  </div>
+
+  <!-- Login / Signup -->
+  <div id="auth" class="center">
+    <div class="card" style="width:340px">
+      <div style="font-size:30px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;color:transparent;">💎 Emerald Library</div>
+      <div id="authTitle" style="font-size:18px;text-align:left;margin:10px 0;color:var(--accent2);font-weight:700;">Login</div>
+      <div id="authStatus" style="font-size:14px;color:var(--accent);margin-bottom:6px;min-height:18px;"></div>
+      <select id="role" style="width:100%;padding:10px;border-radius:10px;border:none;background:#031b12;color:#fff;margin-bottom:10px">
+        <option>Student</option>
+        <option>Teacher</option>
+        <option>Librarian</option>
+      </select>
+      <input id="user" placeholder="Username" style="width:100%;padding:10px;border-radius:10px;border:none;background:#031b12;color:#fff;margin-bottom:10px">
+      <input id="pass" type="password" placeholder="Password" style="width:100%;padding:10px;border-radius:10px;border:none;background:#031b12;color:#fff">
+      <div id="msg" style="margin-top:8px;height:18px;"></div>
+      <button id="toggle" class="btn alt" style="width:100%;margin-top:8px">Switch to Signup</button>
+      <button id="login" class="btn primary" style="width:100%;margin-top:6px">Continue</button>
+      <button id="guest" class="btn alt" style="width:100%;margin-top:6px">Continue as Guest</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" style="display:none;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <div id="userInfo" style="font-weight:600;color:var(--accent2)"></div>
+      <div class="searchbar">
+        <input id="q" placeholder="Search books or mangas">
+        <button id="clear" class="btn alt">×</button>
+        <button id="search" class="btn primary">Search</button>
+        <button id="refresh" class="btn alt">Refresh</button>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="tab active" data-sec="all">All</button>
+      <button class="tab" data-sec="genres">Genres</button>
+      <button class="tab" data-sec="top">Highest Rated</button>
+      <button class="tab" data-sec="uploads">Uploads</button>
+      <button class="tab" data-sec="later">Watch Later</button>
+      <button class="tab" id="logout">Logout</button>
+    </div>
+
+    <div id="genres" class="chips"></div>
+    <div id="books" class="grid"></div>
+    <div class="loadMoreWrap">
+      <button id="loadMore" class="btn alt">Load More</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="modalBox" id="modalBox"></div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    /* Config and state */
+    const el = s => document.querySelector(s);
+    const API = 'https://www.googleapis.com/books/v1/volumes?q=';
+    const GENRES = ['anime','manga','sci fi','fantasy','horror','mystery','thriller','psychology','romance','history','biography','adventure','self help','philosophy','technology','politics','crime','poetry','classics','art','religion'];
+
+    let user = null, authMode = 'login', selectedGenres = [], uploads = JSON.parse(localStorage.getItem('uploads') || '[]');
+    const users = JSON.parse(localStorage.getItem('users') || '{}');
+    let wlKey = '', startIndex = 0, query = 'popular novels OR manga';
+    const PAGE_SIZE = 20;
+    let loading = false;
+    let highestRatedMode = false;
+
+    /* Utility */
+    function showLoader(x){ el('#loader').classList.toggle('active', x); }
+    function msg(t){ el('#msg').textContent = t; setTimeout(() => el('#msg').textContent = '', 2500); }
+
+    function getWL(){ return JSON.parse(localStorage.getItem(wlKey) || '[]'); }
+    function saveWL(a){ localStorage.setItem(wlKey, JSON.stringify(a)); }
+
+    function getCounts(id){ return JSON.parse(localStorage.getItem('c_'+id) || '{"like":0,"dislike":0}'); }
+    function setCounts(id, o){ localStorage.setItem('c_'+id, JSON.stringify(o)); }
+
+    function getReact(id){ return localStorage.getItem('r_'+user+'_'+id) || ''; }
+    function setReact(id, v){ if(v) localStorage.setItem('r_'+user+'_'+id, v); else localStorage.removeItem('r_'+user+'_'+id); }
+
+    /* IndexedDB for uploads */
+    let dbPromise = null;
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open('emerald_library_db', 2);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function saveFile(id, file) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        const store = tx.objectStore('files');
+        store.put({ id, blob: file, name: file.name, type: file.type });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getFile(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readonly');
+        const store = tx.objectStore('files');
+        const req = store.get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /* Uploads */
+    function renderUploads(){
+      el('#genres').style.display='none';
+      let h='';
+      if(users[user]?.role==='Librarian') h+='<button class="btn primary" onclick="addUpload()">+ Add Upload</button>';
+      h+='<div class="grid">'+uploads.map((u,i)=>uploadCard(u,i)).join('')+'</div>';
+      el('#books').innerHTML=h;
+      el('#loadMore').style.display='none';
+    }
+
+    function uploadCard(u,i){
+      const locked=u.locked&&!u.unlocked?.includes(user)&&users[user]?.role!=='Librarian';
+      return `<div class='book'>
+        <img src='https://img.icons8.com/fluency/200/reading.png' alt='file'>
+        <div><b>${u.name}</b></div>
+        <div>${locked?'🔒 Locked':'🔓 Unlocked'}</div>
+        <div class='actions'>
+          ${locked?`<button class="btn primary" onclick="unlockAsk(${i})">Unlock</button>`:`<button class="btn primary" onclick="openUpload(${i})">Open</button>`}
+          ${users[user]?.role==='Librarian'?`<button class='btn alt' onclick='toggleLock(${i})'>${u.locked?'Unlock':'Lock'}</button><button class='btn danger' onclick='delUpload(${i})'>Delete</button>`:''}
+        </div>
+      </div>`;
+    }
+
+    function addUpload(){
+      el('#modal').classList.add('active');
+      el('#modalBox').innerHTML=`<h3 style='color:var(--accent)'>Add Upload</h3>
+        <input id='fname' placeholder='File Name' style='width:100%;margin-bottom:8px'>
+        <input id='file' type='file' style='width:100%;margin-bottom:8px' accept="*/*">
+        <label><input type='checkbox' id='lock'> Lock file?</label>
+        <input id='code' placeholder='Access Code' style='width:100%;margin:8px 0'><br>
+        <button class='btn primary' id='yes'>Add</button> <button class='btn alt' id='no'>Cancel</button>`;
+      el('#yes').onclick=async ()=>{
+        const n=el('#fname').value.trim(),f=el('#file').files[0];
+        if(!n||!f){ alert("Please enter a name and select a file."); return; }
+        const id='upl_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+        try{
+          await saveFile(id,f);
+          uploads.push({id,name:n,type:f.type||'application/octet-stream',size:f.size||0,locked:el('#lock').checked,code:el('#code').value||'',unlocked:[]});
+          localStorage.setItem('uploads',JSON.stringify(uploads));
+          el('#modal').classList.remove('active');
+          renderUploads();
+          alert("File uploaded successfully!");
+        }catch(e){ alert("Failed to save file."); }
+      };
+      el('#no').onclick=()=>el('#modal').classList.remove('active');
+    }
+
+    async function openUpload(i){
+      const u=uploads[i];
+      try{
+        const rec=await getFile(u.id);
+        if(!rec||!rec.blob){ alert("File not found."); return; }
+        const url=URL.createObjectURL(rec.blob);
+        const w=window.open(url,'_blank');
+        if(!w){
+          const a=document.createElement('a');
+          a.href=url; a.download=u.name||'file'; document.body.appendChild(a); a.click(); a.remove();
+        }
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      }catch(err){ alert("Error opening file."); }
+    }
+
+    function delUpload(i){
+      if(confirm('Delete '+uploads[i].name+'?')){
+        uploads.splice(i,1);
+        localStorage.setItem('uploads',JSON.stringify(uploads));
+        renderUploads();
+      }
+    }
+
+    function toggleLock(i){
+      const u=uploads[i];
+      if(!u.locked){
+        const c=prompt("Enter access code:"); if(c){u.locked=true;u.code=c;}
+      } else { u.locked=false;u.code=''; }
+      localStorage.setItem('uploads',JSON.stringify(uploads));
+      renderUploads();
+    }
+
+    function unlockAsk(i){
+      const u=uploads[i],c=prompt("Enter access code:");
+      if(u.code===c){
+        if(!u.unlocked) u.unlocked=[];
+        if(!u.unlocked.includes(user)) u.unlocked.push(user);
+        localStorage.setItem('uploads',JSON.stringify(uploads));
+        renderUploads();
+        alert("Access Granted!");
+      } else alert("Incorrect Code");
+    }
+
+    /* Auth */
+    el('#login').onclick=()=>{
+      const u=el('#user').value.trim(),p=el('#pass').value.trim(),r=el('#role').value;
+      if(!u||!p){msg('Please fill all fields.');return;}
+      el('#authStatus').textContent=authMode==='signup'?'Signing up...':'Logging in...';
+      setTimeout(()=>{
+        if(authMode==='signup'){
+          if(users[u]){msg('User exists');el('#authStatus').textContent='';return;}
+          users[u]={password:p,role:r};localStorage.setItem('users',JSON.stringify(users));
+          msg('Signup successful!');authMode='login';el('#toggle').textContent='Switch to Signup';el('#authTitle').textContent='Login';el('#authStatus').textContent='';
+        } else {
+          if(!users[u]){msg('No account found');el('#authStatus').textContent='';return;}
+          if(users[u].password!==p||users[u].role!==r){msg('Invalid credentials');el('#authStatus').textContent='';return;}
+          user=u;wlKey='wl_'+user;
+          el('#auth').style.display='none';el('#app').style.display='block';
+          el('#userInfo').textContent=`Logged in as ${user} (${r})`;
+          buildGenres();loadBooks(false);
+        }
+      },500);
+    };
+
+    el('#guest').onclick=()=>{user='Guest';wlKey='wl_Guest';el('#auth').style.display='none';el('#app').style.display='block';el('#userInfo').textContent='Logged in as Guest';buildGenres();loadBooks(false);};
+    el('#logout').onclick=()=>location.reload();
+    el('#toggle').onclick=()=>{authMode=authMode==='login'?'signup':'login';el('#toggle').textContent=authMode==='login'?'Switch to Signup':'Switch to Login';el('#authTitle').textContent=authMode==='login'?'Login':'Signup';};
+
+    /* Genres */
+    function buildGenres(){
+      el('#genres').innerHTML=GENRES.map(g=>`<div class="chip" data-g="${g}">${g.toUpperCase()}</div>`).join('');
+      document.querySelectorAll('.chip').forEach(c=>{
+        c.onclick=()=>{
+          c.classList.toggle('active');
+          const g=c.dataset.g;
+          if(selectedGenres.includes(g)) selectedGenres=selectedGenres.filter(x=>x!==g);
+          else selectedGenres.push(g);
+          highestRatedMode=false;
+          query=selectedGenres.join(' OR ')||'popular novels';
+          loadBooks(false);
+        };
+      });
+    }
+
+    /* Books */
+    function bookCard(b){
+      const v=b.volumeInfo||{};
+      const img=v.imageLinks?.thumbnail||'';
+      const avg=(v.averageRating!=null)?v.averageRating:'N/A';
+      const count=v.ratingsCount?`(${v.ratingsCount} ratings)`:'';  
+      const id=b.id;
+      const wl=getWL().some(x=>x.id===id),c=getCounts(id),rc=getReact(id);
+      return `<div class='book' data-id='${id}'>
+        <img src='${img}' alt='cover'>
+        <div>${v.title||'Untitled'}</div>
+        <div style='font-size:13px;opacity:.8'>${(v.authors||['Unknown']).join(', ')}</div>
+        <div>★ ${avg} <span style="opacity:.7;font-size:12px">${count}</span></div>
+        <div class='actions'>
+          <a class='btn primary' target='_blank' href='https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(v.title||"book")}'>Know More</a>
+          <button class='btn ${wl?'danger':'alt'}' data-save='${id}'>${wl?'Remove':'Watch Later'}</button>
+        </div>
+        <div class='actions'>
+          <button class='iconBtn ${rc==='like'?'active like':''}' data-like='${id}'>Like</button>
+          <button class='iconBtn ${rc==='dislike'?'active dislike':''}' data-dislike='${id}'>Dislike</button>
+        </div>
+        <div class='counterLine'><span class='likeCount' id='l_${id}'>${c.like} Likes</span><span class='dislikeCount' id='d_${id}'>${c.dislike} Dislikes</span></div>
+      </div>`;
+    }
+
+    async function loadBooks(loadMore=false){
+      if(loading) return;
+      loading=true;
+      showLoader(true);
+      const btn=el('#loadMore');
+      btn.textContent='Loading...'; btn.classList.add('loading');
+
+      if(!loadMore){ el('#books').innerHTML=''; startIndex=0; }
+
+      try{
+        const url = `${API}${encodeURIComponent(query)}&startIndex=${startIndex}&maxResults=${PAGE_SIZE}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        let items = data.items || [];
+        if(highestRatedMode){
+          items = items.filter(x => x.volumeInfo && typeof x.volumeInfo.averageRating === 'number')
+                       .sort((a,b)=>(b.volumeInfo.averageRating||0)-(a.volumeInfo.averageRating||0));
+          const unrated = (data.items||[]).filter(x => !x.volumeInfo || x.volumeInfo.averageRating==null);
+          items = items.concat(unrated);
+        }
+        el('#books').insertAdjacentHTML('beforeend', items.map(bookCard).join(''));
+        startIndex += PAGE_SIZE;
+        btn.textContent='Load More'; btn.classList.remove('loading');
+        btn.style.display = items.length ? 'inline-block':'none';
+      }catch(e){ btn.textContent='Error'; }finally{ loading=false; setTimeout(()=>showLoader(false),300); }
+    }
+
+    /* Events */
+    document.body.addEventListener('click',e=>{
+      const save=e.target.dataset.save, like=e.target.dataset.like, dislike=e.target.dataset.dislike;
+      if(save){
+        if(user==='Guest'){alert('Guests cannot save');return;}
+        let arr=getWL(), f=arr.find(x=>x.id===save);
+        const btn=e.target;
+        if(f){ arr=arr.filter(x=>x.id!==save); btn.textContent='Watch Later'; btn.classList.remove('danger'); btn.classList.add('alt'); }
+        else{
+          const card=btn.closest('.book');
+          const img=card.querySelector('img').src;
+          const title=card.children[1].innerText;
+          const auth=card.children[2].innerText;
+          arr.push({id:save,volumeInfo:{title,authors:[auth],imageLinks:{thumbnail:img}}});
+          btn.textContent='Remove'; btn.classList.add('danger'); btn.classList.remove('alt');
+        }
+        saveWL(arr);
+      }
+
+      if(like||dislike){
+        if(user==='Guest'){alert('Guests cannot react');return;}
+        const id=like||dislike, type=like?'like':'dislike';
+        let c=getCounts(id), cur=getReact(id);
+        if(cur==='like') c.like=Math.max(0,c.like-1);
+        if(cur==='dislike') c.dislike=Math.max(0,c.dislike-1);
+        if(cur===type){ setReact(id,''); }
+        else { setReact(id,type); if(type==='like') c.like++; else c.dislike++; }
+        setCounts(id,c);
+        const card=e.target.closest('.book');
+        if(card){
+          card.querySelector('#l_'+id).textContent=`${c.like} Likes`;
+          card.querySelector('#d_'+id).textContent=`${c.dislike} Dislikes`;
+          const lb=card.querySelector(`[data-like="${id}"]`);
+          const db=card.querySelector(`[data-dislike="${id}"]`);
+          lb.classList.remove('active','like'); db.classList.remove('active','dislike');
+          const nr=getReact(id);
+          if(nr==='like') lb.classList.add('active','like');
+          if(nr==='dislike') db.classList.add('active','dislike');
+        }
+      }
+    });
+
+    el('#search').onclick=()=>{ highestRatedMode=false; query=el('#q').value.trim()||'novels'; loadBooks(false); };
+    el('#clear').onclick=()=>{ highestRatedMode=false; el('#q').value=''; query='popular novels'; loadBooks(false); };
+    el('#refresh').onclick=()=>{ loadBooks(false); };
+    el('#loadMore').onclick=()=>{ loadBooks(true); };
+
+    document.querySelectorAll('.tab[data-sec]').forEach(t=>{
+      t.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+        t.classList.add('active');
+        const sec=t.dataset.sec;
+        if(sec==='all'){ highestRatedMode=false; el('#genres').style.display='none'; query='popular novels OR manga'; loadBooks(false); }
+        if(sec==='genres'){ highestRatedMode=false; el('#genres').style.display='flex'; query=selectedGenres.join(' OR ')||'manga'; loadBooks(false); }
+        if(sec==='top'){ highestRatedMode=true; el('#genres').style.display='none'; query='bestselling novels'; loadBooks(false); }
+        if(sec==='uploads'){ renderUploads(); }
+        if(sec==='later'){
+          highestRatedMode=false; el('#genres').style.display='none';
+          const arr=getWL();
+          el('#books').innerHTML=arr.length?arr.map(bookCard).join(''):'<p style="opacity:.6">No books saved.</p>';
+          el('#loadMore').style.display='none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
